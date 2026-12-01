@@ -1,0 +1,49 @@
+esphome:
+  name: ona-test
+host:
+logger:
+  level: DEBUG
+api:
+time:
+  - platform: host
+    id: zeit
+external_components:
+  - source:
+      type: local
+      path: ../components
+sensor:
+  - platform: template
+    id: u1
+    name: "Spannung L1"
+    unit_of_measurement: V
+    lambda: return 231.4 + (millis() % 7) * 0.1;
+    update_interval: 1s
+  - platform: template
+    id: u2
+    name: "Spannung L2"
+    unit_of_measurement: V
+    lambda: return 229.8;
+    update_interval: 1s
+  - platform: template
+    id: f
+    name: "Netzfrequenz"
+    unit_of_measurement: Hz
+    lambda: return 50.01;
+    update_interval: 1s
+  - platform: template
+    id: p
+    name: "Leistung gesamt"
+    unit_of_measurement: W
+    lambda: return -350;
+    update_interval: 1s
+  - platform: template
+    id: temp
+    name: "Temperatur"
+    unit_of_measurement: "°C"
+    lambda: return 21;
+ortsnetz_auslastung:
+  location: "52.47951743922771,11.201670545850124"
+  voltage_l1: u1
+  voltage_l2: u2
+  frequency: f
+  smartmeter_model: "Logarex LK13BE"

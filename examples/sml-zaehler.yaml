@@ -1,0 +1,19 @@
+# Ausschnitt: Ortsnetz-Auslastung im SML-Zähler (Logarex LK13BE, WT32-ETH01)
+# Nur diese Blöcke ergänzen – die Sensoren u_l1, u_l2, u_l3, netz_f, leistung_gesamt und die
+# Zeitquelle sntp_time gibt es dort schon.
+
+external_components:
+  - source: github://2nice4u/esphome-ortsnetz-auslastung@v1.0.0
+    components: [ortsnetz_auslastung]
+
+ortsnetz_auslastung:
+  time_id: sntp_time
+  # Startwerte – lassen sich in der Weboberfläche jederzeit ändern
+  # location: !secret ona_standort      # optional, sonst in der Weboberfläche eintragen
+                                        # (in secrets.yaml:  ona_standort: "52.479517, 11.201671")
+  voltage_l1: u_l1
+  voltage_l2: u_l2
+  voltage_l3: u_l3
+  frequency: netz_f
+  # grid_power: leistung_gesamt          # Netzleistung mitsenden (zeigt dein Bezugs-/Einspeiseprofil)
+  smartmeter_model: "Logarex LK13BE"
