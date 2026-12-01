@@ -15,7 +15,8 @@ Netzspannungen und -frequenzen auf einer Karte gezeigt
   Automationen nutzbar.
 
 Gesendet werden nur Zeitstempel, Standort und die gewählten Messwerte, aber keine Zählernummer, keine Zählerstände
-und keine Gerätekennung.
+und keine Gerätekennung. Wie genau der Standort gesendet wird, ist einstellbar (3–6 Nachkommastellen, ab Werk 3 ≈ 100 m),
+siehe „Standort-Genauigkeit“.
 
 ## Voraussetzungen
 
@@ -28,7 +29,7 @@ und keine Gerätekennung.
 
 ```yaml
 external_components:
-  - source: github://2nice4u/esphome-ortsnetz-auslastung@v1.0.0
+  - source: github://2nice4u/esphome-ortsnetz-auslastung@v1.0.1
     components: [ortsnetz_auslastung]
 
 ortsnetz_auslastung:
@@ -43,13 +44,14 @@ einrichtet.
 
 ```yaml
 ortsnetz_auslastung:
-  location: "52.479517, 11.201671"   # Breite, Länge – direkt aus OpenStreetMap/Google kopierbar
+  location: "52.425219, 11.203260"   # Breite, Länge – direkt aus OpenStreetMap/Google kopierbar
   voltage_l1: u_l1                    # IDs vorhandener Sensoren
   voltage_l2: u_l2
   voltage_l3: u_l3
   frequency: netz_f
   # grid_power: leistung_gesamt       # Netzleistung: Bezug +, Einspeisung − (W oder kW)
   # battery_soc: akku_soc             # %
+  location_precision: 3               # Nachkommastellen beim Senden: 3 ≈ 100 m … 6 ≈ 0,1 m (Standard 3)
   smartmeter_model: "Logarex LK13BE"  # Hersteller und Modell des Messgeräts
   interval: 300s                      # 300 s = Vorgabe des Projekts (300–3600 s erlaubt)
 ```
@@ -64,7 +66,8 @@ Die Namen der Einträge lassen sich ändern oder ausblenden, z. B. `status: {nam
 | Ortsnetz Testmodus | Schalter | Messung wird gebaut und angezeigt, aber **nicht** gesendet |
 | Ortsnetz Statistik senden | Schalter | Min/Max/Mittel je Spannung und Frequenz mitsenden (Standard an) |
 | Ortsnetz jetzt senden | Knopf | sofort eine Messung, höchstens 1× pro Minute (geht auch im Testmodus) |
-| Ortsnetz Standort | Text | `52.479517, 11.201671` (auch `52,4795 11,2017`) |
+| Ortsnetz Standort | Text | `52.425219, 11.203260` (auch `52,4252 11,2033`) |
+| Ortsnetz Standort-Genauigkeit | Auswahl | 3–6 Nachkommastellen beim Senden, ab Werk **3** (siehe unten) |
 | Ortsnetz Zählermodell | Text | z. B. `Logarex LK13BE`, wird nach Start/Änderung einmal mitgesendet |
 | Ortsnetz Spannung L1 / L2 / L3 | Auswahl | Sensor mit Einheit V oder „– keiner –“ (dann `-1`) |
 | Ortsnetz Netzfrequenz | Auswahl | Sensor mit Einheit Hz |
@@ -78,6 +81,22 @@ Die Namen der Einträge lassen sich ändern oder ausblenden, z. B. `status: {nam
 
 Gespeichert wird die Sensor-Auswahl über den Sensornamen. Sie bleibt auch richtig, wenn später Sensoren dazukommen.
 Wird ein Sensor umbenannt, muss man ihn neu auswählen.
+
+## Standort-Genauigkeit
+
+Die Karte auf ortsnetz-auslastung.de ist öffentlich. Gespeichert wird der Standort so genau, wie er eingetragen
+wurde; **gesendet** wird er auf die eingestellte Zahl von Nachkommastellen gerundet:
+
+| Stellen | Genauigkeit (bei ca. 52° Breite) | zeigt etwa |
+|---|---|---|
+| 3 (Standard) | ca. 110 m × 70 m | Straßenzug |
+| 4 | ca. 11 m × 7 m | Grundstück |
+| 5 | ca. 1,1 m × 0,7 m | Hauswand |
+| 6 | ca. 0,1 m | genaue Stelle im Haus |
+
+Ein Ortsnetztrafo versorgt meist einige hundert Meter im Umkreis – für die Auswertung reichen 3 Stellen.
+Einstellbar in der Weboberfläche (Eintrag „Ortsnetz Standort-Genauigkeit“) oder als Startwert mit
+`location_precision:`. Die Anzeige „Ortsnetz Konfiguration“ zeigt den Standort so, wie er gesendet wird.
 
 ## Wann wird gesendet?
 

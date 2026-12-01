@@ -8,10 +8,10 @@ static int fehler = 0;
 int main() {
   double la = 0, lo = 0;
   // Standort: Formate aus OpenStreetMap / Google / von Hand
-  PRUEF(standort_lesen("52.47951743922771,11.201670545850124", la, lo) && la > 52.4795 && la < 52.4796 && lo > 11.2016 && lo < 11.2017);
-  PRUEF(standort_lesen("52.479517, 11.201671", la, lo));
-  PRUEF(standort_lesen(" 52.479517 ; 11.201671 ", la, lo));
-  PRUEF(standort_lesen("52,479517 11,201671", la, lo) && la > 52.47 && lo > 11.2);
+  PRUEF(standort_lesen("52.42521912345678,11.203260123456789", la, lo) && la > 52.4252 && la < 52.4253 && lo > 11.2032 && lo < 11.2033);
+  PRUEF(standort_lesen("52.425219, 11.203260", la, lo));
+  PRUEF(standort_lesen(" 52.425219 ; 11.203260 ", la, lo));
+  PRUEF(standort_lesen("52,425219 11,203260", la, lo) && la > 52.42 && lo > 11.2);
   PRUEF(standort_lesen("-33.86, 151.21", la, lo) && la < 0);
   PRUEF(!standort_lesen("52,4,11,2", la, lo));
   PRUEF(!standort_lesen("Quatsch", la, lo));
@@ -32,7 +32,7 @@ int main() {
   m.da[L1] = true; m.wert[L1] = 231.4f; m.stat[L1] = true; m.mn[L1] = 229.1f; m.mx[L1] = 234.0f; m.av[L1] = 231.2f;
   m.da[FREQ] = true; m.wert[FREQ] = 50.012f;
   m.da[LEISTUNG] = true; m.wert[LEISTUNG] = -350.4f;
-  std::string j = json_bauen("2026-12-01T08:35:00Z", 52.479517, 11.201671, m, true, "Logarex \"LK13BE\"", "esphome-1.0.0");
+  std::string j = json_bauen("2026-12-01T08:35:00Z", 52.425219, 11.203260, m, true, "Logarex \"LK13BE\"", "esphome-1.0.1");
   printf("%s\n", j.c_str());
   PRUEF(j.find("\"l1_v\":231.40") != std::string::npos);
   PRUEF(j.find("\"l2_v\":-1") != std::string::npos && j.find("\"l3_v\":-1") != std::string::npos);
@@ -42,6 +42,13 @@ int main() {
   PRUEF(j.find("\"smartmeter_model\":\"Logarex \\\"LK13BE\\\"\"") != std::string::npos);
   PRUEF(j.find("battery") == std::string::npos);
   std::string j2 = json_bauen("2026-12-01T08:35:00Z", 52.5, 11.2, m, false, "", "x");
+  // Standort-Genauigkeit 3..6 Nachkommastellen
+  PRUEF(json_bauen("t", 52.425219, 11.203260, m, false, "", "x", 3).find("\"latitude\":52.425,\"longitude\":11.203,") != std::string::npos);
+  PRUEF(json_bauen("t", 52.425219, 11.203260, m, false, "", "x", 4).find("\"latitude\":52.4252,\"longitude\":11.2033,") != std::string::npos);
+  PRUEF(json_bauen("t", 52.425219, 11.203260, m, false, "", "x", 5).find("\"latitude\":52.42522,\"longitude\":11.20326,") != std::string::npos);
+  PRUEF(json_bauen("t", 52.425219, 11.203260, m, false, "", "x", 9).find("\"latitude\":52.425219,") != std::string::npos);  // max 6
+  PRUEF(json_bauen("t", -33.8688, 151.2093, m, false, "", "x", 3).find("\"latitude\":-33.869,\"longitude\":151.209,") != std::string::npos);
+  PRUEF(stellen_begrenzen(1) == 3 && stellen_begrenzen(7) == 6 && runden(52.4255, 3) == 52.426);
   PRUEF(j2.find("_min") == std::string::npos && j2.find("smartmeter_model") == std::string::npos);
   // Antwort
   std::string body = R"({"accepted":true,"created":true,"status":{"l1":"green","l2":"yellow","l3":"unavailable","overall":"yellow"},"storage_recommendation":"charge","redispatch":{"active":null}})";

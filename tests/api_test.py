@@ -25,7 +25,7 @@ async def main():
     # Auswahl ändern: L3 = Spannung L2, Leistung = Leistung gesamt
     c.select_command(by["Ortsnetz Spannung L3"].key, "Spannung L2")
     c.select_command(by["Ortsnetz Netzleistung"].key, "Leistung gesamt")
-    c.text_command(by["Ortsnetz Standort"].key, "52,4795 11,2017")
+    c.text_command(by["Ortsnetz Standort"].key, "52,4252 11,2033")
     await asyncio.sleep(3)
     c.button_command(by["Ortsnetz jetzt senden"].key)
     await asyncio.sleep(1)

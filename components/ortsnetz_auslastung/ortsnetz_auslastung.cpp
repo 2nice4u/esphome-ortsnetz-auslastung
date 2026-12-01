@@ -37,6 +37,7 @@ struct Txt64 { char s[64]; };
 struct Txt128 { char s[128]; };
 
 void FeldSelect::control(size_t index) { this->parent_->auswahl(this->feld_, index); }
+void GenauSelect::control(size_t index) { this->parent_->genauigkeit(index); }
 void OnaSwitch::write_state(bool state) { this->parent_->schalter(this, state); }
 void OnaText::control(const std::string &value) { this->parent_->text_geaendert(this->art_, value); }
 void JetztButton::press_action() { this->parent_->jetzt_senden(); }
@@ -65,6 +66,12 @@ void OrtsnetzAuslastung::setup() {
   this->modell_ = this->default_modell_;
   if (this->pref_modell_.load(&t128)) { t128.s[127] = 0; this->modell_ = t128.s; }
   if (this->txt_modell_) this->txt_modell_->publish_state(this->modell_);
+
+  // Standort-Genauigkeit: gespeicherter Wert, sonst Startwert aus der YAML (Standard 3 Stellen)
+  this->pref_genau_ = global_preferences->make_preference<uint32_t>(fnv1_hash("ona_genau"), true);
+  uint32_t g = 0;
+  if (this->pref_genau_.load(&g)) this->stellen_ = ona::stellen_begrenzen((int) g);
+  if (this->sel_genau_) this->sel_genau_->publish_state(this->stellen_ - ona::STELLEN_MIN);
 
   for (OnaSwitch *s : {this->sw_ein_, this->sw_test_, this->sw_stat_}) {
     if (!s) continue;
@@ -155,7 +162,7 @@ void OrtsnetzAuslastung::text_geaendert(int art, const std::string &value) {
     double la, lo;
     if (!ona::standort_lesen(value, la, lo)) {
       // bisherigen Standort behalten, Eingabe verwerfen
-      this->status_("Standort „" + value.substr(0, 40) + "“ ungültig – bisheriger bleibt. Format: 52.479517, 11.201671");
+      this->status_("Standort „" + value.substr(0, 40) + "“ ungültig – bisheriger bleibt. Format: 52.425219, 11.203260");
       if (this->txt_standort_) {
         char b[48] = "";
         if (this->standort_ok_) snprintf(b, sizeof(b), "%.6f, %.6f", this->lat_, this->lon_);
@@ -182,12 +189,28 @@ void OrtsnetzAuslastung::text_geaendert(int art, const std::string &value) {
 
 void OrtsnetzAuslastung::jetzt_senden() { this->von_hand_offen_ = true; }
 
+void OrtsnetzAuslastung::genauigkeit(size_t index) {
+  int n = ona::stellen_begrenzen(ona::STELLEN_MIN + (int) index);
+  this->stellen_ = n;
+  uint32_t g = n;
+  this->pref_genau_.save(&g);
+  if (this->sel_genau_) this->sel_genau_->publish_state(n - ona::STELLEN_MIN);
+  ESP_LOGI(TAG, "Standort-Genauigkeit: %d Nachkommastellen", n);
+  this->modell_senden_ = true;       // Standortangaben nach einer Änderung erneut senden
+  this->config_melden_();
+}
+
 void OrtsnetzAuslastung::config_melden_() {
   if (!this->ts_config_) return;
   std::string c;
   char b[48];
-  if (this->standort_ok_) { snprintf(b, sizeof(b), "%.6f, %.6f", this->lat_, this->lon_); c = b; }
-  else c = "kein Standort";
+  if (this->standort_ok_) {
+    int n = this->stellen_;
+    snprintf(b, sizeof(b), "%.*f, %.*f (%d Stellen)", n, ona::runden(this->lat_, n), n, ona::runden(this->lon_, n), n);
+    c = b;
+  } else {
+    c = "kein Standort";
+  }
   for (int f = 0; f < ona::FELDER; f++) {
     c += std::string(" · ") + FELD_KURZ[f] + ": ";
     c += this->gewaehlt_[f] ? this->namen_[f][this->gewaehlt_[f]] : "–";
@@ -275,7 +298,7 @@ bool OrtsnetzAuslastung::senden_(bool von_hand) {
   t.strftime(ts, sizeof(ts), "%Y-%m-%dT%H:%M:%SZ");
   const bool mit_modell = this->modell_senden_ && !this->modell_.empty();
   std::string body = ona::json_bauen(ts, this->lat_, this->lon_, m, this->sw_stat_ && this->sw_stat_->state,
-                                     mit_modell ? this->modell_ : std::string(), this->version_);
+                                     mit_modell ? this->modell_ : std::string(), this->version_, this->stellen_);
   for (auto &s : this->stat_) s.reset();
   if (this->ts_payload_) this->ts_payload_->publish_state(body);
 

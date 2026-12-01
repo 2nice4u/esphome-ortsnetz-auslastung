@@ -42,7 +42,7 @@ sensor:
     unit_of_measurement: "°C"
     lambda: return 21;
 ortsnetz_auslastung:
-  location: "52.47951743922771,11.201670545850124"
+  location: "52.42521912345678,11.203260123456789"
   voltage_l1: u1
   voltage_l2: u2
   frequency: f

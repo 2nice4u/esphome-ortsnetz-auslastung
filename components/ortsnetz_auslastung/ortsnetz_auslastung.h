@@ -35,6 +35,12 @@ class FeldSelect : public select::Select, public Parented<OrtsnetzAuslastung> {
   int feld_ = 0;
 };
 
+// Auswahlliste Standort-Genauigkeit (Index 0..3 = 3..6 Nachkommastellen)
+class GenauSelect : public select::Select, public Parented<OrtsnetzAuslastung> {
+ protected:
+  void control(size_t index) override;
+};
+
 class OnaSwitch : public switch_::Switch, public Parented<OrtsnetzAuslastung> {
  protected:
   void write_state(bool state) override;
@@ -78,12 +84,15 @@ class OrtsnetzAuslastung : public Component {
   void set_payload_sensor(text_sensor::TextSensor *s) { this->ts_payload_ = s; }
   void set_ampel_sensor(text_sensor::TextSensor *s) { this->ts_ampel_ = s; }
   void set_empfehlung_sensor(text_sensor::TextSensor *s) { this->ts_empf_ = s; }
+  void set_genau_select(GenauSelect *s) { this->sel_genau_ = s; }
+  void set_default_precision(int n) { this->stellen_ = ona::stellen_begrenzen(n); }
 
   // von den Einträgen
   void auswahl(int f, size_t index);
   void schalter(OnaSwitch *s, bool state);
   void text_geaendert(int art, const std::string &value);
   void jetzt_senden();
+  void genauigkeit(size_t index);
 
  protected:
   void kandidaten_bauen_();
@@ -112,7 +121,9 @@ class OrtsnetzAuslastung : public Component {
   size_t gewaehlt_[ona::FELDER]{};
   ona::Stat stat_[ona::FELDER];
   ESPPreferenceObject pref_sel_[ona::FELDER];
-  ESPPreferenceObject pref_standort_, pref_modell_;
+  ESPPreferenceObject pref_standort_, pref_modell_, pref_genau_;
+  GenauSelect *sel_genau_{nullptr};
+  int stellen_{3};                 // Nachkommastellen des gesendeten Standorts
 
   bool standort_ok_{false};
   double lat_{0}, lon_{0};

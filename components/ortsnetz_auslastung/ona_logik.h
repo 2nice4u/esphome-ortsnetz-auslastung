@@ -12,7 +12,7 @@ namespace ona {
 
 enum Feld { L1 = 0, L2, L3, FREQ, LEISTUNG, SOC, FELDER };
 
-// "52.479517, 11.201671" / "52.47951743922771,11.201670545850124" / "52,4795 11,2017" (Komma als Dezimalzeichen
+// "52.425219, 11.203260" / "52.42521912345678,11.203260123456789" / "52,4252 11,2033" (Komma als Dezimalzeichen
 // nur, wenn Leerzeichen oder ; trennen). true bei gültigem Standort (nicht 0/0).
 inline bool standort_lesen(const std::string &in, double &lat, double &lon) {
   std::string s = in;
@@ -75,13 +75,25 @@ inline void json_str(std::string &o, const std::string &s, size_t max) {
   o += '"';
 }
 
+// Standort-Genauigkeit: Nachkommastellen 3..6 (bei ca. 52° Breite: 3 ≈ 100 m, 4 ≈ 10 m, 5 ≈ 1 m, 6 ≈ 0,1 m)
+static constexpr int STELLEN_MIN = 3, STELLEN_MAX = 6;
+inline int stellen_begrenzen(int n) { return n < STELLEN_MIN ? STELLEN_MIN : n > STELLEN_MAX ? STELLEN_MAX : n; }
+// Auf n Nachkommastellen runden (für Anzeige und Versand)
+inline double runden(double v, int n) {
+  double f = std::pow(10.0, stellen_begrenzen(n));
+  return std::round(v * f) / f;
+}
+
 // observed_at: "2026-12-01T08:35:00Z". modell leer = nicht senden.
 inline std::string json_bauen(const char *observed_at, double lat, double lon, const Messung &m, bool mit_stat,
-                              const std::string &modell, const std::string &version) {
+                              const std::string &modell, const std::string &version, int stellen = 6) {
   char b[64];
   std::string o = "{\"observed_at\":\"";
   o += observed_at;
-  snprintf(b, sizeof(b), "\",\"latitude\":%.6f,\"longitude\":%.6f", lat, lon); o += b;
+  stellen = stellen_begrenzen(stellen);
+  snprintf(b, sizeof(b), "\",\"latitude\":%.*f,\"longitude\":%.*f", stellen, runden(lat, stellen), stellen,
+           runden(lon, stellen));
+  o += b;
   static const char *const V[3] = {"l1_v", "l2_v", "l3_v"};
   for (int p = 0; p < 3; p++) {
     if (m.da[p]) snprintf(b, sizeof(b), ",\"%s\":%.2f", V[p], m.wert[p]);

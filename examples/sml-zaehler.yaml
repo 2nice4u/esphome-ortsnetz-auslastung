@@ -3,14 +3,14 @@
 # Zeitquelle sntp_time gibt es dort schon.
 
 external_components:
-  - source: github://2nice4u/esphome-ortsnetz-auslastung@v1.0.0
+  - source: github://2nice4u/esphome-ortsnetz-auslastung@v1.0.1
     components: [ortsnetz_auslastung]
 
 ortsnetz_auslastung:
   time_id: sntp_time
   # Startwerte – lassen sich in der Weboberfläche jederzeit ändern
   # location: !secret ona_standort      # optional, sonst in der Weboberfläche eintragen
-                                        # (in secrets.yaml:  ona_standort: "52.479517, 11.201671")
+                                        # (in secrets.yaml:  ona_standort: "52.425219, 11.203260")
   voltage_l1: u_l1
   voltage_l2: u_l2
   voltage_l3: u_l3
