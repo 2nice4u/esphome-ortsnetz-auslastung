@@ -1,5 +1,12 @@
 # Änderungen
 
+## Unveröffentlicht
+
+- **Fit für ESPHome 2026.12 und neuer:** Die veraltete Funktion `get_object_id_hash()` (entfällt in ESPHome 2027.6)
+  wird nicht mehr direkt verwendet. Die gewählten Sensoren werden jetzt über `get_entity_key()` gemerkt, wo es das gibt.
+  Eine bisher gespeicherte Auswahl wird beim ersten Start übernommen und neu abgelegt – es muss nichts neu gewählt werden.
+  Der Code baut weiterhin auch mit älteren ESPHome-Versionen.
+
 ## 1.0.1
 
 - **Standort-Genauigkeit einstellbar** (3–6 Nachkommastellen, Eintrag „Ortsnetz Standort-Genauigkeit“,

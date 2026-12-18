@@ -20,6 +20,20 @@ static const char *const KEINER = "– keiner –";
 static constexpr uint32_t FRISCH_MS = 60000;       // ältere Sensorwerte gelten als fehlend
 static constexpr uint32_t VON_HAND_SPERRE_MS = 60000;
 
+// Schlüssel einer Entität für die gespeicherte Sensor-Auswahl.
+// Ab ESPHome 2026.12 gibt es get_entity_key(); get_object_id_hash() ist dort veraltet (entfällt 2027.6).
+// Beide Aufrufe werden nur übersetzt, wenn es sie gibt – so baut der Code mit alten und neuen ESPHome-Versionen.
+template<typename T> static auto ona_schluessel_(T *e, int) -> decltype(e->get_entity_key()) { return e->get_entity_key(); }
+template<typename T> static uint32_t ona_schluessel_(T *e, long) { return e->get_object_id_hash(); }
+// Früher gespeicherter Wert (alter Hash) – nur zum Übernehmen der bisherigen Auswahl, 0 wenn es ihn nicht mehr gibt.
+template<typename T> static auto ona_alt_(T *e, int) -> decltype(e->get_object_id_hash()) {
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+  return e->get_object_id_hash();
+#pragma GCC diagnostic pop
+}
+template<typename T> static uint32_t ona_alt_(T *, long) { return 0; }
+
 // Einheiten je Feld (Netzleistung auch kW, wird umgerechnet)
 static bool einheit_passt(int f, const std::string &u) {
   switch (f) {
@@ -114,7 +128,11 @@ void OrtsnetzAuslastung::kandidaten_bauen_() {
     bool geladen = this->pref_sel_[f].load(&h);
     size_t idx = 0;
     if (geladen) {
-      for (size_t i = 1; i < k.size(); i++) if (k[i]->get_object_id_hash() == h) idx = i;
+      for (size_t i = 1; i < k.size(); i++) if (ona_schluessel_(k[i], 0) == h) idx = i;
+      if (!idx) {  // bisher gespeicherte Auswahl (alter Hash) übernehmen und neu abspeichern
+        for (size_t i = 1; i < k.size(); i++) if (h != 0 && ona_alt_(k[i], 0) == h) idx = i;
+        if (idx) { uint32_t neu = ona_schluessel_(k[idx], 0); this->pref_sel_[f].save(&neu); }
+      }
     } else if (this->default_sensor_[f]) {
       for (size_t i = 1; i < k.size(); i++) if (k[i] == this->default_sensor_[f]) idx = i;
     }
@@ -141,7 +159,7 @@ void OrtsnetzAuslastung::auswahl(int f, size_t index) {
   if (f < 0 || f >= ona::FELDER || index >= this->kand_[f].size()) return;
   this->gewaehlt_[f] = index;
   this->stat_[f] = ona::Stat();
-  uint32_t h = index ? this->kand_[f][index]->get_object_id_hash() : 0;
+  uint32_t h = index ? ona_schluessel_(this->kand_[f][index], 0) : 0;
   this->pref_sel_[f].save(&h);
   this->sel_[f]->publish_state(index);
   ESP_LOGI(TAG, "%s: %s", FELD_KURZ[f], this->namen_[f][index].c_str());
