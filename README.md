@@ -1,5 +1,15 @@
 # ESPHome: Ortsnetz-Auslastung
 
+> # ⚠️ Nur für den ESP32 – nicht für ESP8266 / ESP8285 (z. B. D1 mini, ESP-01S)
+>
+> **Warum?** Die Netzdaten gehen per **HTTPS** an ortsnetz-auslastung.de. Dafür braucht die Komponente den
+> HTTP-Client und das Zertifikatspaket des ESP32 (`esp_http_client`, `esp-crt-bundle`). Beides gibt es auf dem
+> ESP8266 nicht, und für eine verschlüsselte Verbindung mit Zertifikatsprüfung reicht dort auch der Arbeitsspeicher
+> nicht. Ohne HTTPS könnte der ESP8266 nicht senden, und genau das ist der Zweck der Komponente.
+>
+> Auf dem ESP8266 bricht die Konfiguration deshalb beim Prüfen mit einer Fehlermeldung ab, noch vor dem Bauen.
+> Wer einen ESP8266 hat, lässt diese Komponente weg; ein ESP32 (auch ein günstiger Mini) kann sie nutzen.
+
 ESPHome-Komponente, die Spannungsmessungen aus beliebigen Sensoren eines ESP32 an
 [ortsnetz-auslastung.de](https://www.ortsnetz-auslastung.de/) sendet. Dort werden freiwillig übermittelte
 Netzspannungen und -frequenzen auf einer Karte gezeigt
@@ -20,7 +30,7 @@ siehe „Standort-Genauigkeit“.
 
 ## Voraussetzungen
 
-- ESP32 (ESP-IDF oder Arduino), ESPHome 2026.11 oder neuer
+- **ESP32** (ESP-IDF oder Arduino) – **kein ESP8266/ESP8285**, siehe Hinweis oben. ESPHome 2026.11 oder neuer (getestet mit 2026.12.1)
 - eine `time:`-Quelle (z. B. `sntp`, `homeassistant`) für den UTC-Zeitstempel
 - Internetzugang zu `www.ortsnetz-auslastung.de` per HTTPS (Port 443). Liegt das Gerät in einem abgeschotteten
   IoT-VLAN, braucht es dafür eine Freigabe in der Firewall.

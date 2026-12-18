@@ -6,6 +6,7 @@
   wird nicht mehr direkt verwendet. Die gewählten Sensoren werden jetzt über `get_entity_key()` gemerkt, wo es das gibt.
   Eine bisher gespeicherte Auswahl wird beim ersten Start übernommen und neu abgelegt – es muss nichts neu gewählt werden.
   Der Code baut weiterhin auch mit älteren ESPHome-Versionen.
+- README: deutlicher Hinweis, dass die Komponente nur auf dem ESP32 läuft (kein ESP8266), samt Begründung.
 
 ## 1.0.1
 
