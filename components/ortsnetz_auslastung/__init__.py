@@ -30,7 +30,7 @@ OnaSwitch = ona_ns.class_("OnaSwitch", switch.Switch)
 OnaText = ona_ns.class_("OnaText", text.Text)
 JetztButton = ona_ns.class_("JetztButton", button.Button)
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 
 # Messfelder: Schlüssel in der YAML, Index in C++, Name der Auswahlliste, Symbol
 FELDER = [

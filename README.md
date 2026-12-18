@@ -29,7 +29,7 @@ siehe „Standort-Genauigkeit“.
 
 ```yaml
 external_components:
-  - source: github://2nice4u/esphome-ortsnetz-auslastung@v1.0.1
+  - source: github://2nice4u/esphome-ortsnetz-auslastung@v1.0.2
     components: [ortsnetz_auslastung]
 
 ortsnetz_auslastung:

@@ -1,6 +1,6 @@
 # Änderungen
 
-## Unveröffentlicht
+## 1.0.2
 
 - **Fit für ESPHome 2026.12 und neuer:** Die veraltete Funktion `get_object_id_hash()` (entfällt in ESPHome 2027.6)
   wird nicht mehr direkt verwendet. Die gewählten Sensoren werden jetzt über `get_entity_key()` gemerkt, wo es das gibt.
